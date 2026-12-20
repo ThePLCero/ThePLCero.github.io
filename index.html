@@ -1251,16 +1251,67 @@
     return bubble;
   }
 
+  // Respuestas del propietario: cuando una pregunta no tiene respuesta automática,
+  // The PLCero la responde desde Telegram y esa respuesta llega por /api/replies.
+  // Se consulta al abrir el chat y cada 5 segundos mientras siga abierto;
+  // el servidor marca cada respuesta como entregada al devolverla.
+  var seenReplyIds = {};
+  var repliesPollTimer = null;
+  var repliesPollInFlight = false;
+
+  function pollOwnerReplies(){
+    if (chatPanel.hidden || repliesPollInFlight || document.hidden) return;
+    repliesPollInFlight = true;
+    fetchWithTimeout(CHAT_API + '/api/replies?visitor_id=' + encodeURIComponent(visitorId), { method: 'GET' }, 10000)
+      .then(function(res){ return res.json().catch(function(){ return null; }); })
+      .then(function(data){
+        if (!data || data.ok !== true || !Array.isArray(data.replies)) return;
+        var replies = data.replies.slice().sort(function(a, b){
+          var byDate = String(a.created_at || '').localeCompare(String(b.created_at || ''));
+          if (byDate !== 0) return byDate;
+          return (Number(a.id) || 0) - (Number(b.id) || 0);
+        });
+        replies.forEach(function(reply){
+          if (!reply || typeof reply.answer !== 'string' || !reply.answer.trim()) return;
+          var key = (reply.id !== null && reply.id !== undefined)
+            ? 'id:' + reply.id
+            : 'txt:' + (reply.created_at || '') + '|' + reply.answer;
+          if (seenReplyIds[key]) return;
+          seenReplyIds[key] = true;
+          appendChatMessage(reply.answer, 'assistant');
+        });
+      })
+      .catch(function(){ /* sin conexión: se reintenta en el siguiente ciclo */ })
+      .then(function(){ repliesPollInFlight = false; });
+  }
+
+  function startRepliesPolling(){
+    pollOwnerReplies();
+    if (repliesPollTimer) return;
+    repliesPollTimer = setInterval(pollOwnerReplies, 5000);
+  }
+  function stopRepliesPolling(){
+    if (repliesPollTimer) {
+      clearInterval(repliesPollTimer);
+      repliesPollTimer = null;
+    }
+  }
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) pollOwnerReplies();
+  });
+
   function openChat(){
     chatPanel.hidden = false;
     chatLauncher.hidden = true;
     chatLauncher.setAttribute('aria-expanded', 'true');
+    startRepliesPolling();
     checkChatStatus().then(function(){
       if (chatState === 'ready') chatInput.focus();
     });
     scrollChatToBottom();
   }
   function closeChat(){
+    stopRepliesPolling();
     chatPanel.hidden = true;
     chatLauncher.hidden = false;
     chatLauncher.setAttribute('aria-expanded', 'false');
