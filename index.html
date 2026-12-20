@@ -316,6 +316,125 @@
   footer p{margin:4px 0 0;font-size:15px}
   footer .fnote{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-align:right}
   @media (max-width:640px){footer .fnote{margin-left:0;text-align:left}}
+
+  /* ---------- chat flotante ---------- */
+  .chat-launcher{
+    position:fixed;right:18px;z-index:90;
+    bottom:calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display:inline-flex;align-items:center;gap:10px;
+    font:inherit;font-weight:700;font-size:16px;cursor:pointer;
+    background:var(--orange);color:#1c0e00;border:0;border-radius:999px;
+    padding:14px 20px;min-height:52px;
+    box-shadow:0 16px 38px rgba(7,22,46,.35);
+  }
+  .chat-launcher:hover{background:var(--orange2)}
+  .chat-launcher[hidden]{display:none}
+  .chat-launcher svg{flex:none}
+  .chat-dot{width:10px;height:10px;border-radius:50%;background:#8a97a8;flex:none}
+  .chat-dot.on{background:#0e9f6e}
+  .chat-dot.off{background:#d92d20}
+  .chat-panel{
+    position:fixed;right:18px;z-index:91;
+    bottom:calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width:min(392px,calc(100vw - 24px));
+    height:min(600px,calc(100dvh - 96px));
+    display:flex;flex-direction:column;overflow:hidden;
+    background:var(--surface);color:var(--ink);
+    border:1px solid var(--line);border-radius:20px;
+    box-shadow:0 28px 70px rgba(7,22,46,.42);
+  }
+  .chat-panel[hidden]{display:none}
+  @media (max-width:480px){
+    .chat-panel{right:12px;left:12px;width:auto;height:min(600px,calc(100dvh - 84px))}
+    .chat-launcher{right:12px}
+  }
+  .chat-head{
+    display:flex;align-items:center;gap:12px;padding:16px 18px;color:#eef4fd;
+    background:linear-gradient(135deg,var(--navy3),var(--navy));
+    border-bottom:3px solid var(--orange);flex:none;
+  }
+  .chat-head img{
+    width:44px;height:44px;object-fit:contain;border-radius:12px;flex:none;
+    border:1px solid rgba(140,180,230,.38);background:#071c2f;
+  }
+  .chat-head .chat-titles{flex:1;min-width:0}
+  .chat-head h2{font-size:25px;font-weight:800}
+  .chat-head h2 .o{color:var(--orange)}
+  .chat-status{
+    display:flex;align-items:center;gap:7px;margin:2px 0 0;
+    font-size:13.5px;font-weight:600;color:#b9cfe8;
+  }
+  .chat-close{
+    flex:none;width:40px;height:40px;border-radius:12px;cursor:pointer;
+    background:rgba(255,255,255,.08);border:1px solid rgba(170,205,245,.4);
+    color:#eaf3fe;font-size:20px;line-height:1;
+  }
+  .chat-close:hover{background:rgba(255,255,255,.18)}
+  .chat-messages{
+    flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:10px;
+    background:var(--bg);overscroll-behavior:contain;
+  }
+  .chat-msg{
+    max-width:86%;padding:11px 14px;border-radius:16px;font-size:15.5px;line-height:1.45;
+    white-space:pre-wrap;word-break:break-word;
+  }
+  .chat-msg a{color:inherit;font-weight:700;text-decoration:underline}
+  .chat-msg.assistant{
+    align-self:flex-start;background:var(--surface);border:1px solid var(--line);
+    border-bottom-left-radius:5px;
+  }
+  .chat-msg.user{
+    align-self:flex-end;background:var(--navy2);color:#eef4fd;border-bottom-right-radius:5px;
+  }
+  .chat-msg.error{
+    align-self:flex-start;background:#fef3f2;border:1px solid #f3b8b1;color:#7a1d14;
+    border-bottom-left-radius:5px;
+  }
+  @media (prefers-color-scheme: dark){
+    .chat-msg.error{background:#3a1712;border-color:#7a3428;color:#ffd9d2}
+  }
+  .chat-typing{display:inline-flex;gap:5px;align-items:center;padding:14px 16px}
+  .chat-typing span{
+    width:8px;height:8px;border-radius:50%;background:var(--muted);
+    animation:chatblink 1.2s infinite;
+  }
+  .chat-typing span:nth-child(2){animation-delay:.18s}
+  .chat-typing span:nth-child(3){animation-delay:.36s}
+  @keyframes chatblink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+  .chat-banner{
+    flex:none;display:flex;align-items:center;gap:12px;
+    padding:12px 16px;font-size:14.5px;font-weight:600;
+    background:#fff4e5;color:#7a3c00;border-top:1px solid #f2cf9e;
+  }
+  @media (prefers-color-scheme: dark){
+    .chat-banner{background:#33200a;color:#ffd9a8;border-top-color:#6b4a1c}
+  }
+  .chat-banner[hidden]{display:none}
+  .chat-banner p{margin:0;flex:1}
+  .chat-retry{
+    flex:none;font:inherit;font-weight:700;font-size:14px;cursor:pointer;
+    background:transparent;color:inherit;border:1.5px solid currentColor;
+    border-radius:999px;padding:7px 14px;min-height:38px;
+  }
+  .chat-retry[hidden]{display:none}
+  .chat-form{
+    flex:none;display:flex;gap:10px;align-items:flex-end;padding:14px 14px 16px;
+    background:var(--surface);border-top:1px solid var(--line);
+  }
+  .chat-form textarea{
+    flex:1;min-width:0;font:inherit;font-size:16px;line-height:1.4;resize:none;
+    color:var(--ink);background:var(--bg);
+    border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;min-height:48px;max-height:120px;
+  }
+  .chat-form textarea:focus{outline:3px solid var(--sky);outline-offset:1px;border-color:var(--sky)}
+  .chat-form textarea:disabled{opacity:.55}
+  .chat-send{
+    flex:none;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;
+    background:var(--orange);color:#1c0e00;border:0;border-radius:14px;
+    padding:0 18px;min-height:48px;
+  }
+  .chat-send:hover:not(:disabled){background:var(--orange2)}
+  .chat-send:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -573,6 +692,45 @@
   </div>
 </footer>
 
+<!-- ============ CHAT ============ -->
+<button class="chat-launcher" id="chatLauncher" type="button" aria-haspopup="dialog" aria-expanded="false"
+        aria-controls="chatPanel" aria-label="Abrir el asistente de The PLCero" data-i18n-aria="chatOpenAria">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+  </svg>
+  <span data-i18n="chatLauncher">Asistente</span>
+  <span class="chat-dot" id="chatLauncherDot" aria-hidden="true"></span>
+</button>
+
+<section class="chat-panel" id="chatPanel" role="dialog" aria-modal="false" hidden
+         aria-label="Asistente de The PLCero" data-i18n-aria="chatPanelAria">
+  <div class="chat-head">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABkAAAAZACAIAAACubhnwAAA4ZUlEQVR4nO3dPY4cyZmAYWpACAJmfJq6AR2dQOvRk7nAXGBvIGfNdXSDvcAAa8qjJ92Bt6A/Agay1uhBq9V/rK7Knzcinsee6Y7KjEJlvf1l8jff//4P7wAAAACg6ruzFwAAAAAArxGwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASHt/9gIAKr5++fz6f/Dh46djVgIALMLlB8CFfvP97/9w9hoATvPNq8aXuJoEAK7j8gPgCgIWsKKrLxyfcikJAFzC5QfALQQsYCEbXjg+5VISAHjK5QfAJjzEHVjFrpePB/x8AGA4Lj8AtmICC5jfwdd2/hYKALj8ANiWCSxgcsf/ZdLfQgFgcS4/ADZnAguY1ulXcv4WCgCrcfkBsBMTWMCcTr98jKwBADhM4aO/sAaAPQhYwIQ6l26dlQAAu+p86HdWArAhAQuYTe2irbYeAGBztY/72noAbidgAVNpXq41VwUAbKL5Qd9cFcDVBCxgHuULtfLaAICrlT/iy2sDeCsBC5hE/xKtv0IA4E36H+79FQJcSMACAAAAIE3AAmYwyl8XR1knAPBNo3ysj7JOgNcJWMDwxrosG2u1AMCzxvpAH2u1AM8SsAAAAABIE7CAsY34F8UR1wwA3Bvxo3zENQM8JGABAxv3UmzclQPA4sb9EB935QDvBCwAAAAA4gQsAAAAANIELGBUo4/Bj75+AFjQ6B/fo68fWJmABQAAAECagAUAAABAmoAFDGmOAfg5XgUALGKOD+45XgWwIAELAAAAgDQBCwAAAIA0AQsAAACANAELGM9Mz26Y6bUAwMRm+sie6bUA6xCwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsIDxfPj46ewlAABrcfkBcC4BCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIC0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5bUtonwKymsDAFiNgAXA7pohoLmqBTVPRHNVAADLErAAOEItB9TWs7ja6aitBwAAAQuAg3SiQGcl3OuclM5KAAC4J2ABcJxCGiisgWcVTk1hDQAAPPX+7AUAsJa7QPD1y+ezfjVltgcAAM8ygQXACY6PBfLEQGwPAAAeMYEFwDkOm7XRJkZkewAA8JAJLADOtHc+kCeGZnsAAHDHBBYAJ7uPCBuO2wgT07A9AAB4J2AB0HF7qhAmJmZ7AACsTMACIOdhaPhmrVAlVmN7AAAsSMACIE2A4BW2BwDAIjzEHQAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsAAACANAELAAAAgDQBCwAAAIA0AQsYz9cvn89eAgCwFpcfAOcSsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7AAAAAASBOwAAAAAEgTsAAAAABIE7CA8Xz4+OnsJWxmptcCABOb6SN7ptcCrEPAAgAAACBNwAIAAAAgTcACAAAAIE3AAoY0x7Mb5ngVALCIOT6453gVwIIELAAAAADSBCwAAAAA0gQsYFSjD8CPvn4AWNDoH9+jrx9YmYAFAAAAQJqABQAAAECagAUMbNwx+HFXDgCLG/dDfNyVA7wTsIDRjXgpNuKaAYB7I36Uj7hmgIcELAAAAADSBCxgeGP9RXGs1QIAzxrrA32s1QI8S8ACZjDKZdko6wQAvmmUj/VR1gnwOgELAAAAgDQBC5hE/6+L/RUCAG/S/3DvrxDgQgIWMI/yJVp5bQDA1cof8eW1AbyVgAVMpXmh1lwVALCJ5gd9c1UAVxOwgNnULtdq6wEANlf7uK+tB+B2AhYwoc5FW2clAMCuOh/6nZUAbEjAAuZUuHQrrAEAOEzho7+wBoA9/Ob73//h7DUA7Ojrl8/H/1LXjgCwMpcfAJszgQVM7viLOZePALA4lx8AmzOBBazigL+FunYEAB5y+QGwFRNYwCr2vrxz+QgAPOLyA2ArJrCAFW3451AXjgDAJVx+ANxCwAKWdvWlpAtHAOA6Lj8AriBgAfzqm1eTrhoBgG25/AC4kIAFAAAAQJqHuAMAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQJmABAAAAkCZgAQAAAJAmYAEAAACQ9v8BR1quuvLksgAAAABJRU5ErkJggg==" alt="" width="1600" height="1600" />
+    <div class="chat-titles">
+      <h2 data-i18n="chatTitle">Asistente <span class="o">The PLCero</span></h2>
+      <p class="chat-status"><span class="chat-dot" id="chatStatusDot" aria-hidden="true"></span><span id="chatStatusText">Comprobando disponibilidad…</span></p>
+    </div>
+    <button class="chat-close" id="chatClose" type="button" aria-label="Cerrar el asistente" data-i18n-aria="chatCloseAria">×</button>
+  </div>
+
+  <div class="chat-messages" id="chatMessages" aria-live="polite">
+    <div class="chat-msg assistant" data-i18n="chatGreeting">Hola, soy el asistente de The PLCero. Pregúntame sobre el proyecto, su experiencia en automatización industrial o cómo contactar con él.</div>
+  </div>
+
+  <div class="chat-banner" id="chatBanner" role="status" hidden>
+    <p id="chatBannerText"></p>
+    <button class="chat-retry" id="chatRetry" type="button" hidden data-i18n="chatRetry">Reintentar</button>
+  </div>
+
+  <form class="chat-form" id="chatForm">
+    <textarea id="chatInput" rows="1" maxlength="1000" autocomplete="off"
+              placeholder="Escribe tu pregunta…" data-i18n-placeholder="chatPlaceholder"
+              aria-label="Escribe tu pregunta" data-i18n-aria="chatInputAria" disabled></textarea>
+    <button class="chat-send" id="chatSend" type="submit" disabled data-i18n="chatSend">Enviar →</button>
+  </form>
+</section>
+
 <script>
 (function(){
   // ---------- Idioma ES / EN (español por defecto) ----------
@@ -633,13 +791,23 @@
     viewProfile: 'View profile →', viewVideos: 'Watch videos →',
     telegramStatus: 'Project bot',
     footerText: 'PLC Programmer · 12 years in industrial automation · ES / EN',
-    footerNote: 'Project diary<br />Day 2 · underway ⚡'
+    footerNote: 'Project diary<br />Day 2 · underway ⚡',
+    chatLauncher: 'Assistant',
+    chatTitle: '<span class="o">The PLCero</span> Assistant',
+    chatGreeting: "Hi, I'm The PLCero assistant. Ask me about the project, his industrial automation experience or how to get in touch with him.",
+    chatPlaceholder: 'Type your question…',
+    chatSend: 'Send →',
+    chatRetry: 'Retry'
   };
   var ARIA_EN = {
     brandAria: 'The PLCero, home', navAria: 'Sections', langAria: 'Language / Idioma',
     rungAria: 'Ladder diagram: start contact energizing The PLCero coil',
     statsAria: 'Project summary', sessionAria: 'Session times',
-    tags2Aria: 'Day 2 tags', tags1Aria: 'Day 1 tags'
+    tags2Aria: 'Day 2 tags', tags1Aria: 'Day 1 tags',
+    chatOpenAria: 'Open The PLCero assistant',
+    chatPanelAria: 'The PLCero assistant',
+    chatCloseAria: 'Close the assistant',
+    chatInputAria: 'Type your question'
   };
   var TITLE_EN = 'The PLCero — Project diary';
   var DESC_EN = 'The PLCero progress blog: what gets built each day, day by day.';
@@ -666,12 +834,17 @@
   i18nEls.forEach(function(el){ el.setAttribute('data-es', el.innerHTML); });
   var ariaEls = document.querySelectorAll('[data-i18n-aria]');
   ariaEls.forEach(function(el){ el.setAttribute('data-es-aria', el.getAttribute('aria-label') || ''); });
+  var placeholderEls = document.querySelectorAll('[data-i18n-placeholder]');
+  placeholderEls.forEach(function(el){ el.setAttribute('data-es-placeholder', el.getAttribute('placeholder') || ''); });
+  var currentLang = 'es';
+  var chatLangHook = null;
   var metaDesc = document.querySelector('meta[name="description"]');
   var titleEs = document.title;
   var descEs = metaDesc ? metaDesc.getAttribute('content') : '';
   var langBtns = document.querySelectorAll('.lang-switch button[data-lang]');
 
   function setLanguage(lang){
+    currentLang = lang;
     document.documentElement.lang = lang;
     document.title = lang === 'en' ? TITLE_EN : titleEs;
     if (metaDesc) metaDesc.setAttribute('content', lang === 'en' ? DESC_EN : descEs);
@@ -688,9 +861,14 @@
       var key = el.getAttribute('data-i18n-aria');
       el.setAttribute('aria-label', (lang === 'en' && ARIA_EN[key]) ? ARIA_EN[key] : el.getAttribute('data-es-aria'));
     });
+    placeholderEls.forEach(function(el){
+      var key = el.getAttribute('data-i18n-placeholder');
+      el.setAttribute('placeholder', (lang === 'en' && EN[key]) ? EN[key] : el.getAttribute('data-es-placeholder'));
+    });
     langBtns.forEach(function(btn){
       btn.setAttribute('aria-pressed', btn.getAttribute('data-lang') === lang ? 'true' : 'false');
     });
+    if (chatLangHook) chatLangHook(lang);
   }
   langBtns.forEach(function(btn){
     btn.addEventListener('click', function(){ setLanguage(btn.getAttribute('data-lang')); });
@@ -721,6 +899,240 @@
   } else {
     entries.forEach(function(e){ e.classList.add('live'); });
   }
+
+  // ---------- Chat conectado al servidor de The PLCero ----------
+  var CHAT_API = 'https://theplcero-asistente.theplcero.workers.dev';
+  var CHAT_STRINGS = {
+    es: {
+      checking: 'Comprobando disponibilidad…',
+      ready: 'Asistente disponible',
+      unavailable: 'Este asistente está temporalmente no disponible',
+      unavailableShort: 'No disponible',
+      connError: 'No se pudo conectar con el asistente. Revisa tu conexión e inténtalo de nuevo.',
+      connErrorShort: 'Sin conexión',
+      sendError: 'No se ha podido enviar tu pregunta. Inténtalo de nuevo en unos segundos.'
+    },
+    en: {
+      checking: 'Checking availability…',
+      ready: 'Assistant available',
+      unavailable: 'This assistant is temporarily unavailable',
+      unavailableShort: 'Unavailable',
+      connError: 'Could not connect to the assistant. Check your connection and try again.',
+      connErrorShort: 'No connection',
+      sendError: 'Your question could not be sent. Please try again in a few seconds.'
+    }
+  };
+  var chatLauncher = document.getElementById('chatLauncher');
+  var chatPanel = document.getElementById('chatPanel');
+  var chatClose = document.getElementById('chatClose');
+  var chatMessages = document.getElementById('chatMessages');
+  var chatForm = document.getElementById('chatForm');
+  var chatInput = document.getElementById('chatInput');
+  var chatSend = document.getElementById('chatSend');
+  var chatBanner = document.getElementById('chatBanner');
+  var chatBannerText = document.getElementById('chatBannerText');
+  var chatRetry = document.getElementById('chatRetry');
+  var chatStatusText = document.getElementById('chatStatusText');
+  var chatStatusDot = document.getElementById('chatStatusDot');
+  var chatLauncherDot = document.getElementById('chatLauncherDot');
+
+  // Identificador anónimo del visitante, estable entre visitas
+  var visitorId = null;
+  try { visitorId = window.localStorage.getItem('theplcero_visitor_id'); } catch (e) { visitorId = null; }
+  if (!visitorId) {
+    visitorId = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'v-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+    try { window.localStorage.setItem('theplcero_visitor_id', visitorId); } catch (e) { /* sin almacenamiento: vale para esta sesión */ }
+  }
+
+  var chatState = 'idle'; // idle | checking | ready | unavailable | error
+  var chatSending = false;
+
+  function renderChatState(){
+    var t = CHAT_STRINGS[currentLang] || CHAT_STRINGS.es;
+    var canSend = chatState === 'ready' && !chatSending;
+    chatInput.disabled = !canSend;
+    chatSend.disabled = !canSend || !chatInput.value.trim();
+    var dotClass = 'chat-dot';
+    if (chatState === 'ready') dotClass += ' on';
+    if (chatState === 'unavailable' || chatState === 'error') dotClass += ' off';
+    chatStatusDot.className = dotClass;
+    chatLauncherDot.className = dotClass;
+    if (chatState === 'ready') {
+      chatStatusText.textContent = t.ready;
+      chatBanner.hidden = true;
+    } else if (chatState === 'unavailable') {
+      chatStatusText.textContent = t.unavailableShort;
+      chatBannerText.textContent = t.unavailable + '.';
+      chatRetry.hidden = true;
+      chatBanner.hidden = false;
+    } else if (chatState === 'error') {
+      chatStatusText.textContent = t.connErrorShort;
+      chatBannerText.textContent = t.connError;
+      chatRetry.hidden = false;
+      chatBanner.hidden = false;
+    } else {
+      chatStatusText.textContent = t.checking;
+      chatBanner.hidden = true;
+    }
+  }
+  chatLangHook = function(){ renderChatState(); };
+
+  function fetchWithTimeout(url, options, ms){
+    var controller = ('AbortController' in window) ? new AbortController() : null;
+    var timer = null;
+    if (controller) {
+      options = options || {};
+      options.signal = controller.signal;
+      timer = setTimeout(function(){ controller.abort(); }, ms);
+    }
+    return fetch(url, options).then(function(res){
+      if (timer) clearTimeout(timer);
+      return res;
+    }, function(err){
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function checkChatStatus(){
+    chatState = 'checking';
+    renderChatState();
+    return fetchWithTimeout(CHAT_API + '/api/status', { method: 'GET' }, 10000)
+      .then(function(res){ return res.json().catch(function(){ return null; }).then(function(data){ return { res: res, data: data }; }); })
+      .then(function(out){
+        var data = out.data || {};
+        if (data.status === 'active' && data.service_available !== false) {
+          chatState = 'ready';
+        } else if (data.status || data.service_available === false) {
+          chatState = 'unavailable';
+        } else {
+          chatState = 'error';
+        }
+        renderChatState();
+      })
+      .catch(function(){
+        chatState = 'error';
+        renderChatState();
+      });
+  }
+
+  function scrollChatToBottom(){
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function appendChatMessage(text, kind){
+    var bubble = document.createElement('div');
+    bubble.className = 'chat-msg ' + kind;
+    // Enlaza URLs sin interpretar HTML del servidor
+    var parts = String(text).split(/(https?:\/\/[^\s<>"')]+)/g);
+    parts.forEach(function(part){
+      if (/^https?:\/\//.test(part)) {
+        var link = document.createElement('a');
+        link.href = part;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = part;
+        bubble.appendChild(link);
+      } else if (part) {
+        bubble.appendChild(document.createTextNode(part));
+      }
+    });
+    chatMessages.appendChild(bubble);
+    scrollChatToBottom();
+    return bubble;
+  }
+
+  function openChat(){
+    chatPanel.hidden = false;
+    chatLauncher.hidden = true;
+    chatLauncher.setAttribute('aria-expanded', 'true');
+    checkChatStatus().then(function(){
+      if (chatState === 'ready') chatInput.focus();
+    });
+    scrollChatToBottom();
+  }
+  function closeChat(){
+    chatPanel.hidden = true;
+    chatLauncher.hidden = false;
+    chatLauncher.setAttribute('aria-expanded', 'false');
+    chatLauncher.focus();
+  }
+  chatLauncher.addEventListener('click', openChat);
+  chatClose.addEventListener('click', closeChat);
+  chatRetry.addEventListener('click', function(){
+    checkChatStatus().then(function(){
+      if (chatState === 'ready') chatInput.focus();
+    });
+  });
+  document.addEventListener('keydown', function(ev){
+    if (ev.key === 'Escape' && !chatPanel.hidden) closeChat();
+  });
+
+  chatInput.addEventListener('input', function(){
+    chatInput.style.height = 'auto';
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+    renderChatState();
+  });
+  chatInput.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter' && !ev.shiftKey) {
+      ev.preventDefault();
+      if (!chatSend.disabled) chatForm.requestSubmit ? chatForm.requestSubmit() : chatForm.dispatchEvent(new Event('submit'));
+    }
+  });
+
+  chatForm.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var question = chatInput.value.trim();
+    if (!question || chatState !== 'ready' || chatSending) return;
+    var t = CHAT_STRINGS[currentLang] || CHAT_STRINGS.es;
+    appendChatMessage(question, 'user');
+    chatInput.value = '';
+    chatInput.style.height = 'auto';
+    chatSending = true;
+    renderChatState();
+    var typing = document.createElement('div');
+    typing.className = 'chat-msg assistant chat-typing';
+    typing.setAttribute('aria-hidden', 'true');
+    typing.innerHTML = '<span></span><span></span><span></span>';
+    chatMessages.appendChild(typing);
+    scrollChatToBottom();
+
+    fetchWithTimeout(CHAT_API + '/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: question, language: currentLang, visitor_id: visitorId })
+    }, 30000)
+      .then(function(res){ return res.json().catch(function(){ return null; }).then(function(data){ return { res: res, data: data }; }); })
+      .then(function(out){
+        typing.remove();
+        chatSending = false;
+        var data = out.data || {};
+        if (data.status && data.status !== 'active' || data.service_available === false) {
+          chatState = 'unavailable';
+          renderChatState();
+          return;
+        }
+        if (out.res.ok && typeof data.answer === 'string' && data.answer.trim()) {
+          appendChatMessage(data.answer, 'assistant');
+        } else {
+          appendChatMessage(t.sendError, 'error');
+        }
+        renderChatState();
+        if (chatState === 'ready') chatInput.focus();
+      })
+      .catch(function(){
+        typing.remove();
+        chatSending = false;
+        appendChatMessage(t.sendError, 'error');
+        renderChatState();
+        if (chatState === 'ready') chatInput.focus();
+      });
+  });
+
+  renderChatState();
+  checkChatStatus();
 })();
 </script>
 </body>
