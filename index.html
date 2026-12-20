@@ -462,6 +462,13 @@
   .chat-dot{width:10px;height:10px;border-radius:50%;background:#8a97a8;flex:none}
   .chat-dot.on{background:#0e9f6e}
   .chat-dot.off{background:#d92d20}
+  .chat-unread{
+    position:absolute;top:-8px;right:-8px;min-width:25px;height:25px;padding:0 6px;
+    display:grid;place-items:center;border-radius:999px;
+    background:#d92d20;color:#fff;border:2px solid var(--bg);
+    font-size:13px;font-weight:800;line-height:1;
+  }
+  .chat-unread[hidden]{display:none}
   .chat-panel{
     position:fixed;right:18px;z-index:91;
     bottom:calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
@@ -890,6 +897,7 @@
   </svg>
   <span data-i18n="chatLauncher">Asistente</span>
   <span class="chat-dot" id="chatLauncherDot" aria-hidden="true"></span>
+  <span class="chat-unread" id="chatUnreadBadge" aria-hidden="true" hidden>0</span>
 </button>
 
 <section class="chat-panel" id="chatPanel" role="dialog" aria-modal="false" hidden
@@ -1044,6 +1052,7 @@
   var currentLang = 'es';
   var chatLangHook = null;
   var bookingLangHook = null;
+  var bookingRetryHook = null;
   var metaDesc = document.querySelector('meta[name="description"]');
   var titleEs = document.title;
   var descEs = metaDesc ? metaDesc.getAttribute('content') : '';
@@ -1112,21 +1121,29 @@
   var CHAT_STRINGS = {
     es: {
       checking: 'Comprobando disponibilidad…',
+      reconnecting: 'Sin conexión · reintentando…',
       ready: 'Asistente disponible',
-      unavailable: 'Este asistente está temporalmente no disponible',
+      unavailable: 'Este asistente está temporalmente no disponible. Se volverá a comprobar automáticamente',
       unavailableShort: 'No disponible',
-      connError: 'No se pudo conectar con el asistente. Revisa tu conexión e inténtalo de nuevo.',
-      connErrorShort: 'Sin conexión',
-      sendError: 'No se ha podido enviar tu pregunta. Inténtalo de nuevo en unos segundos.'
+      connError: 'No se pudo conectar con el asistente. Lo estoy reintentando automáticamente: no hace falta recargar la página ni volver a escribir.',
+      connErrorShort: 'Sin conexión · reintentando…',
+      sendError: 'No se ha podido enviar tu pregunta tras varios intentos. Ha quedado escrita abajo para reenviarla con un toque, sin teclearla otra vez.',
+      openAria: 'Abrir el asistente de The PLCero',
+      newReply: 'respuesta nueva',
+      newReplies: 'respuestas nuevas'
     },
     en: {
       checking: 'Checking availability…',
+      reconnecting: 'No connection · retrying…',
       ready: 'Assistant available',
-      unavailable: 'This assistant is temporarily unavailable',
+      unavailable: 'This assistant is temporarily unavailable. It will be checked again automatically',
       unavailableShort: 'Unavailable',
-      connError: 'Could not connect to the assistant. Check your connection and try again.',
-      connErrorShort: 'No connection',
-      sendError: 'Your question could not be sent. Please try again in a few seconds.'
+      connError: 'Could not connect to the assistant. Retrying automatically: no need to reload the page or type again.',
+      connErrorShort: 'No connection · retrying…',
+      sendError: 'Your question could not be sent after several attempts. It is still written below so you can resend it with one tap, without typing it again.',
+      openAria: 'Open The PLCero assistant',
+      newReply: 'new reply',
+      newReplies: 'new replies'
     }
   };
   var chatLauncher = document.getElementById('chatLauncher');
@@ -1142,6 +1159,7 @@
   var chatStatusText = document.getElementById('chatStatusText');
   var chatStatusDot = document.getElementById('chatStatusDot');
   var chatLauncherDot = document.getElementById('chatLauncherDot');
+  var chatUnreadBadge = document.getElementById('chatUnreadBadge');
 
   // Identificador anónimo del visitante, estable entre visitas
   var visitorId = null;
@@ -1155,6 +1173,18 @@
 
   var chatState = 'idle'; // idle | checking | ready | unavailable | error
   var chatSending = false;
+  var chatReconnecting = false; // ya falló una vez: los reintentos son automáticos
+  var unreadReplies = 0;
+
+  function renderUnreadBadge(){
+    var t = CHAT_STRINGS[currentLang] || CHAT_STRINGS.es;
+    var show = unreadReplies > 0 && chatPanel.hidden;
+    chatUnreadBadge.hidden = !show;
+    chatUnreadBadge.textContent = unreadReplies > 9 ? '9+' : String(unreadReplies);
+    chatLauncher.setAttribute('aria-label', show
+      ? t.openAria + ' (' + unreadReplies + ' ' + (unreadReplies === 1 ? t.newReply : t.newReplies) + ')'
+      : t.openAria);
+  }
 
   function renderChatState(){
     var t = CHAT_STRINGS[currentLang] || CHAT_STRINGS.es;
@@ -1162,8 +1192,8 @@
     chatInput.disabled = !canSend;
     chatSend.disabled = !canSend || !chatInput.value.trim();
     var dotClass = 'chat-dot';
-    if (chatState === 'ready') dotClass += ' on';
-    if (chatState === 'unavailable' || chatState === 'error') dotClass += ' off';
+    if (chatState === 'ready' && !chatReconnecting) dotClass += ' on';
+    if (chatState === 'unavailable' || chatState === 'error' || chatReconnecting) dotClass += ' off';
     chatStatusDot.className = dotClass;
     chatLauncherDot.className = dotClass;
     if (chatState === 'ready') {
@@ -1174,7 +1204,9 @@
       chatBannerText.textContent = t.unavailable + '.';
       chatRetry.hidden = true;
       chatBanner.hidden = false;
-    } else if (chatState === 'error') {
+    } else if (chatState === 'error' || chatReconnecting) {
+      // Un corte puntual no deja el chat bloqueado: se reintenta solo,
+      // sin recargar la página y sin que el visitante escriba otra vez.
       chatStatusText.textContent = t.connErrorShort;
       chatBannerText.textContent = t.connError;
       chatRetry.hidden = false;
@@ -1183,14 +1215,16 @@
       chatStatusText.textContent = t.checking;
       chatBanner.hidden = true;
     }
+    renderUnreadBadge();
   }
   chatLangHook = function(){ renderChatState(); };
 
   function fetchWithTimeout(url, options, ms){
     var controller = ('AbortController' in window) ? new AbortController() : null;
     var timer = null;
+    options = options || {};
+    if (!options.cache) options.cache = 'no-store';
     if (controller) {
-      options = options || {};
       options.signal = controller.signal;
       timer = setTimeout(function(){ controller.abort(); }, ms);
     }
@@ -1203,27 +1237,73 @@
     });
   }
 
+  // Reconexión automática con espera creciente (3 s, 6 s, 12 s… hasta 30 s).
+  // Antes había una sola comprobación: si fallaba, quedaba «Sin conexión»
+  // para siempre hasta que el visitante pulsaba Reintentar o recargaba.
+  var chatStatusPromise = null;
+  var chatStatusRetryTimer = null;
+  var chatStatusAttempts = 0;
+
+  function scheduleChatStatusRetry(){
+    if (chatStatusRetryTimer) return;
+    var delay = chatState === 'ready' ? 60000
+      : chatState === 'unavailable' ? 30000
+      : Math.min(3000 * Math.pow(2, chatStatusAttempts), 30000);
+    if (chatState !== 'ready' && chatState !== 'unavailable') chatStatusAttempts++;
+    chatStatusRetryTimer = setTimeout(function(){
+      chatStatusRetryTimer = null;
+      if (document.hidden) { scheduleChatStatusRetry(); return; }
+      checkChatStatus();
+    }, delay);
+  }
+
   function checkChatStatus(){
-    chatState = 'checking';
+    if (chatStatusPromise) return chatStatusPromise;
+    if (chatStatusRetryTimer) {
+      clearTimeout(chatStatusRetryTimer);
+      chatStatusRetryTimer = null;
+    }
+    // Si ya estaba disponible, la comprobación es silenciosa: no se
+    // deshabilita el cuadro de texto cada vez que se abre el chat.
+    if (chatState !== 'ready') chatState = 'checking';
     renderChatState();
-    return fetchWithTimeout(CHAT_API + '/api/status', { method: 'GET' }, 10000)
+    chatStatusPromise = fetchWithTimeout(CHAT_API + '/api/status', { method: 'GET' }, 10000)
       .then(function(res){ return res.json().catch(function(){ return null; }).then(function(data){ return { res: res, data: data }; }); })
       .then(function(out){
         var data = out.data || {};
         if (data.status === 'active' && data.service_available !== false) {
           chatState = 'ready';
+          chatReconnecting = false;
+          chatStatusAttempts = 0;
         } else if (data.status || data.service_available === false) {
           chatState = 'unavailable';
+          chatReconnecting = false;
         } else {
           chatState = 'error';
+          chatReconnecting = true;
         }
-        renderChatState();
       })
       .catch(function(){
         chatState = 'error';
+        chatReconnecting = true;
+      })
+      .then(function(){
+        chatStatusPromise = null;
         renderChatState();
+        scheduleChatStatusRetry();
       });
+    return chatStatusPromise;
   }
+
+  // Al recuperar la red o volver a la pestaña se comprueba al instante,
+  // sin esperar al siguiente reintento ni pedir nada al visitante.
+  function reconnectNow(){
+    chatStatusAttempts = 0;
+    if (chatState !== 'ready') checkChatStatus();
+    pollOwnerReplies();
+    if (bookingRetryHook) bookingRetryHook();
+  }
+  window.addEventListener('online', reconnectNow);
 
   function scrollChatToBottom(){
     chatMessages.scrollTop = chatMessages.scrollHeight;
@@ -1253,14 +1333,29 @@
 
   // Respuestas del propietario: cuando una pregunta no tiene respuesta automática,
   // The PLCero la responde desde Telegram y esa respuesta llega por /api/replies.
-  // Se consulta al abrir el chat y cada 5 segundos mientras siga abierto;
-  // el servidor marca cada respuesta como entregada al devolverla.
+  // Se consulta cada 5 segundos con el chat abierto y cada 15 con el chat
+  // cerrado (avisando con un contador en el botón), para que la respuesta
+  // aparezca sola sin que el visitante tenga que mandar otro mensaje.
+  // El servidor marca cada respuesta como entregada al devolverla.
   var seenReplyIds = {};
   var repliesPollTimer = null;
   var repliesPollInFlight = false;
 
+  function scheduleRepliesPolling(){
+    if (repliesPollTimer) return;
+    repliesPollTimer = setTimeout(function(){
+      repliesPollTimer = null;
+      pollOwnerReplies();
+    }, chatPanel.hidden ? 15000 : 5000);
+  }
+
   function pollOwnerReplies(){
-    if (chatPanel.hidden || repliesPollInFlight || document.hidden) return;
+    if (repliesPollInFlight) return;
+    if (document.hidden) { scheduleRepliesPolling(); return; }
+    if (repliesPollTimer) {
+      clearTimeout(repliesPollTimer);
+      repliesPollTimer = null;
+    }
     repliesPollInFlight = true;
     fetchWithTimeout(CHAT_API + '/api/replies?visitor_id=' + encodeURIComponent(visitorId), { method: 'GET' }, 10000)
       .then(function(res){ return res.json().catch(function(){ return null; }); })
@@ -1271,6 +1366,7 @@
           if (byDate !== 0) return byDate;
           return (Number(a.id) || 0) - (Number(b.id) || 0);
         });
+        var arrived = 0;
         replies.forEach(function(reply){
           if (!reply || typeof reply.answer !== 'string' || !reply.answer.trim()) return;
           var key = (reply.id !== null && reply.id !== undefined)
@@ -1278,32 +1374,39 @@
             : 'txt:' + (reply.created_at || '') + '|' + reply.answer;
           if (seenReplyIds[key]) return;
           seenReplyIds[key] = true;
+          arrived++;
           appendChatMessage(reply.answer, 'assistant');
         });
+        if (arrived && chatPanel.hidden) {
+          unreadReplies += arrived;
+          renderUnreadBadge();
+        }
+        // Si las respuestas llegan, hay conexión: que el estado lo refleje.
+        if (chatState === 'error') checkChatStatus();
       })
       .catch(function(){ /* sin conexión: se reintenta en el siguiente ciclo */ })
-      .then(function(){ repliesPollInFlight = false; });
+      .then(function(){
+        repliesPollInFlight = false;
+        scheduleRepliesPolling();
+      });
   }
 
   function startRepliesPolling(){
     pollOwnerReplies();
-    if (repliesPollTimer) return;
-    repliesPollTimer = setInterval(pollOwnerReplies, 5000);
-  }
-  function stopRepliesPolling(){
-    if (repliesPollTimer) {
-      clearInterval(repliesPollTimer);
-      repliesPollTimer = null;
-    }
   }
   document.addEventListener('visibilitychange', function(){
-    if (!document.hidden) pollOwnerReplies();
+    if (!document.hidden) reconnectNow();
+  });
+  window.addEventListener('focus', function(){
+    if (chatState !== 'ready') reconnectNow();
   });
 
   function openChat(){
     chatPanel.hidden = false;
     chatLauncher.hidden = true;
     chatLauncher.setAttribute('aria-expanded', 'true');
+    unreadReplies = 0;
+    renderUnreadBadge();
     startRepliesPolling();
     checkChatStatus().then(function(){
       if (chatState === 'ready') chatInput.focus();
@@ -1311,7 +1414,8 @@
     scrollChatToBottom();
   }
   function closeChat(){
-    stopRepliesPolling();
+    // No se deja de consultar: si llega una respuesta con el chat cerrado,
+    // el botón lo avisa con un contador.
     chatPanel.hidden = true;
     chatLauncher.hidden = false;
     chatLauncher.setAttribute('aria-expanded', 'false');
@@ -1320,6 +1424,7 @@
   chatLauncher.addEventListener('click', openChat);
   chatClose.addEventListener('click', closeChat);
   chatRetry.addEventListener('click', function(){
+    chatStatusAttempts = 0;
     checkChatStatus().then(function(){
       if (chatState === 'ready') chatInput.focus();
     });
@@ -1357,40 +1462,81 @@
     chatMessages.appendChild(typing);
     scrollChatToBottom();
 
-    fetchWithTimeout(CHAT_API + '/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: question, language: currentLang, visitor_id: visitorId })
-    }, 30000)
-      .then(function(res){ return res.json().catch(function(){ return null; }).then(function(data){ return { res: res, data: data }; }); })
-      .then(function(out){
-        typing.remove();
-        chatSending = false;
-        var data = out.data || {};
-        if (data.status && data.status !== 'active' || data.service_available === false) {
-          chatState = 'unavailable';
-          renderChatState();
-          return;
-        }
-        if (out.res.ok && typeof data.answer === 'string' && data.answer.trim()) {
-          appendChatMessage(data.answer, 'assistant');
-        } else {
-          appendChatMessage(t.sendError, 'error');
-        }
-        renderChatState();
-        if (chatState === 'ready') chatInput.focus();
-      })
-      .catch(function(){
-        typing.remove();
-        chatSending = false;
-        appendChatMessage(t.sendError, 'error');
-        renderChatState();
-        if (chatState === 'ready') chatInput.focus();
-      });
+    // Si el envío falla por un corte puntual se reintenta solo un par de
+    // veces; el visitante no tiene que volver a escribir ni mandar un
+    // «hola» para que le contesten.
+    var clientMessageId = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : 'm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+
+    function finishSend(){
+      typing.remove();
+      chatSending = false;
+      renderChatState();
+      if (chatState === 'ready') chatInput.focus();
+    }
+    function failSend(){
+      // La pregunta vuelve al cuadro de texto: reenviar es un toque.
+      if (!chatInput.value.trim()) {
+        chatInput.value = question;
+        chatInput.style.height = 'auto';
+        chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+      }
+      appendChatMessage(t.sendError, 'error');
+      finishSend();
+    }
+    function attemptSend(attempt){
+      fetchWithTimeout(CHAT_API + '/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: question, language: currentLang,
+          visitor_id: visitorId, client_message_id: clientMessageId
+        })
+      }, 30000)
+        .then(function(res){ return res.json().catch(function(){ return null; }).then(function(data){ return { res: res, data: data }; }); })
+        .then(function(out){
+          var data = out.data || {};
+          if ((data.status && data.status !== 'active') || data.service_available === false) {
+            chatState = 'unavailable';
+            scheduleChatStatusRetry();
+            if (!chatInput.value.trim()) chatInput.value = question;
+            finishSend();
+            return;
+          }
+          if (out.res.ok && typeof data.answer === 'string' && data.answer.trim()) {
+            chatReconnecting = false;
+            chatStatusAttempts = 0;
+            appendChatMessage(data.answer, 'assistant');
+            finishSend();
+            pollOwnerReplies();
+            return;
+          }
+          if (attempt < 2 && (out.res.status >= 500 || out.res.status === 429)) {
+            setTimeout(function(){ attemptSend(attempt + 1); }, attempt === 0 ? 2500 : 6000);
+            return;
+          }
+          failSend();
+        })
+        .catch(function(){
+          if (attempt < 2) {
+            chatReconnecting = true;
+            renderChatState();
+            setTimeout(function(){ attemptSend(attempt + 1); }, attempt === 0 ? 2500 : 6000);
+            return;
+          }
+          chatState = 'error';
+          chatReconnecting = true;
+          scheduleChatStatusRetry();
+          failSend();
+        });
+    }
+    attemptSend(0);
   });
 
   renderChatState();
   checkChatStatus();
+  startRepliesPolling();
 
   // ---------- Calendario de disponibilidad / solicitar llamada ----------
   var BOOKING_TZ = 'Europe/Madrid';
@@ -1398,7 +1544,7 @@
     es: {
       checking: 'Comprobando disponibilidad…',
       unavailable: 'Este asistente está temporalmente no disponible',
-      loadError: 'No se pudo cargar la disponibilidad. Revisa tu conexión e inténtalo de nuevo.',
+      loadError: 'No se pudo cargar la disponibilidad. Lo estoy reintentando automáticamente…',
       chooseTime: 'Elige una hora preferida para completar tu solicitud.',
       noTimes: 'No quedan horas preferidas libres este día. Prueba con otro día.',
       summary: function(when, mins){ return 'Hora preferida: <strong>' + when + '</strong> · ' + mins + ' min · Europe/Madrid. Quedará pendiente de confirmación.'; },
@@ -1415,7 +1561,7 @@
     en: {
       checking: 'Checking availability…',
       unavailable: 'This assistant is temporarily unavailable',
-      loadError: 'Availability could not be loaded. Check your connection and try again.',
+      loadError: 'Availability could not be loaded. Retrying automatically…',
       chooseTime: 'Choose a preferred time to complete your request.',
       noTimes: 'No free preferred times left on this day. Try another day.',
       summary: function(when, mins){ return 'Preferred time: <strong>' + when + '</strong> · ' + mins + ' min · Europe/Madrid. It will stay pending confirmation.'; },
@@ -1632,8 +1778,31 @@
     bookingMessage.hidden = false;
   }
 
+  // Igual que el chat: un fallo al cargar no deja el calendario bloqueado,
+  // se reintenta solo con espera creciente hasta que responde.
+  var bookingLoadPromise = null;
+  var bookingRetryTimer = null;
+  var bookingAttempts = 0;
+
+  function scheduleBookingRetry(){
+    if (bookingRetryTimer || bookingState === 'ready') return;
+    var delay = bookingState === 'unavailable' ? 30000
+      : Math.min(4000 * Math.pow(2, bookingAttempts), 30000);
+    if (bookingState !== 'unavailable') bookingAttempts++;
+    bookingRetryTimer = setTimeout(function(){
+      bookingRetryTimer = null;
+      if (document.hidden) { scheduleBookingRetry(); return; }
+      loadAvailability();
+    }, delay);
+  }
+
   function loadAvailability(){
-    bookingState = 'checking';
+    if (bookingLoadPromise) return bookingLoadPromise;
+    if (bookingRetryTimer) {
+      clearTimeout(bookingRetryTimer);
+      bookingRetryTimer = null;
+    }
+    if (bookingState !== 'ready') bookingState = 'checking';
     renderBooking();
     var keys = bookingDayKeys();
     var first = parseDayKey(keys[0]);
@@ -1641,7 +1810,7 @@
     var to = new Date(from.getTime() + 14 * 24 * 60 * 60000);
     var url = CHAT_API + '/api/availability?from=' + encodeURIComponent(from.toISOString()) +
               '&to=' + encodeURIComponent(to.toISOString());
-    return fetchWithTimeout(url, { method: 'GET' }, 12000)
+    bookingLoadPromise = fetchWithTimeout(url, { method: 'GET' }, 12000)
       .then(function(res){ return res.json().catch(function(){ return null; }).then(function(data){ return { res: res, data: data }; }); })
       .then(function(out){
         var data = out.data || {};
@@ -1655,16 +1824,27 @@
             return isFinite(interval.start) && isFinite(interval.end) && interval.end > interval.start;
           });
           bookingState = 'ready';
+          bookingAttempts = 0;
         } else {
           bookingState = 'error';
         }
-        renderBooking();
       })
       .catch(function(){
         bookingState = 'error';
+      })
+      .then(function(){
+        bookingLoadPromise = null;
         renderBooking();
+        scheduleBookingRetry();
       });
+    return bookingLoadPromise;
   }
+  bookingRetryHook = function(){
+    if (bookingState !== 'ready') {
+      bookingAttempts = 0;
+      loadAvailability();
+    }
+  };
 
   durationBtns.forEach(function(btn){
     btn.addEventListener('click', function(){
@@ -1672,7 +1852,10 @@
       renderBooking();
     });
   });
-  bookingRetry.addEventListener('click', loadAvailability);
+  bookingRetry.addEventListener('click', function(){
+    bookingAttempts = 0;
+    loadAvailability();
+  });
   bookingLangHook = function(){ renderBooking(); };
 
   bookingForm.addEventListener('submit', function(ev){
