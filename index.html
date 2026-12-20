@@ -306,6 +306,135 @@
   @media (prefers-color-scheme: light){.red .go{color:#d95d00}}
   .red .go.off{color:var(--muted);font-weight:600}
 
+  /* ---------- solicitar llamada ---------- */
+  .booking{padding:34px 20px 8px}
+  .booking h2{font-size:clamp(34px,6vw,50px);font-weight:800;margin-bottom:8px}
+  .booking h2 .o{color:var(--orange)}
+  .booking .sub{color:var(--muted);margin:0 0 22px;max-width:680px}
+  .booking-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;
+    box-shadow:var(--shadow);padding:26px 28px 28px;
+  }
+  @media (max-width:560px){.booking-card{padding:20px 18px 22px}}
+  .booking-notice{
+    display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;
+    background:var(--surface2);border:1px solid var(--line);border-radius:14px;
+    padding:16px 18px;margin-bottom:22px;
+  }
+  .booking-notice .tag{
+    flex:none;font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:700;
+    letter-spacing:.14em;text-transform:uppercase;color:#1c0e00;background:var(--orange);
+    border-radius:7px;padding:5px 10px;margin-top:2px;
+  }
+  .booking-notice p{margin:0;flex:1;min-width:240px;font-size:16px}
+  .booking-banner{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:14px 16px;border-radius:14px;margin-bottom:22px;
+    font-size:15.5px;font-weight:600;background:#fff4e5;color:#7a3c00;border:1px solid #f2cf9e;
+  }
+  @media (prefers-color-scheme: dark){
+    .booking-banner{background:#33200a;color:#ffd9a8;border-color:#6b4a1c}
+  }
+  .booking-banner[hidden]{display:none}
+  .booking-banner p{margin:0;flex:1;min-width:220px}
+  .booking-retry{
+    flex:none;font:inherit;font-weight:700;font-size:14.5px;cursor:pointer;
+    background:transparent;color:inherit;border:1.5px solid currentColor;
+    border-radius:999px;padding:8px 16px;min-height:40px;
+  }
+  .booking-retry[hidden]{display:none}
+  .booking-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:34px;align-items:start}
+  @media (max-width:860px){.booking-grid{grid-template-columns:1fr;gap:28px}}
+  .booking-step{margin:0 0 24px}
+  .booking-step:last-child{margin-bottom:0}
+  .booking-step h3{
+    font-size:23px;font-weight:700;letter-spacing:.05em;margin-bottom:12px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .booking-step h3::after{content:"";flex:1;height:2px;background:var(--line);border-radius:2px}
+  .booking-step h3 .n{
+    font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:700;color:var(--orange);
+    border:1.5px solid var(--orange);border-radius:6px;padding:2px 7px;letter-spacing:.1em;
+  }
+  .booking-step h3 .tz{
+    font-family:"JetBrains Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.08em;
+    color:var(--muted);text-transform:none;
+  }
+  .day-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+  @media (max-width:560px){.day-grid{grid-template-columns:repeat(4,1fr)}}
+  .day-btn{
+    font:inherit;cursor:pointer;text-align:center;
+    background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:13px;
+    padding:9px 4px 8px;min-height:74px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  }
+  .day-btn .wd{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .day-btn .dn{font-family:"Barlow Condensed",sans-serif;font-size:29px;font-weight:800;line-height:1}
+  .day-btn .mo{font-size:12px;font-weight:600;color:var(--muted);text-transform:capitalize}
+  .day-btn:hover:not(:disabled){border-color:var(--orange)}
+  .day-btn[aria-pressed="true"]{background:var(--navy2);border-color:var(--navy2);color:#fff}
+  .day-btn[aria-pressed="true"] .wd,.day-btn[aria-pressed="true"] .mo{color:#b9cfe8}
+  @media (prefers-color-scheme: dark){
+    .day-btn[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#1c0e00}
+    .day-btn[aria-pressed="true"] .wd,.day-btn[aria-pressed="true"] .mo{color:#5a3405}
+  }
+  .day-btn:disabled{opacity:.45;cursor:not-allowed}
+  .duration-row{display:flex;gap:8px;flex-wrap:wrap}
+  .duration-btn{
+    font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;
+    background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;
+    padding:9px 18px;min-height:44px;
+  }
+  .duration-btn:hover:not(:disabled){border-color:var(--orange)}
+  .duration-btn[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#1c0e00}
+  .duration-btn:disabled{opacity:.45;cursor:not-allowed}
+  .time-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  @media (max-width:560px){.time-grid{grid-template-columns:repeat(4,1fr)}}
+  @media (max-width:360px){.time-grid{grid-template-columns:repeat(3,1fr)}}
+  .time-btn{
+    font-family:"JetBrains Mono",monospace;font-size:14.5px;font-weight:700;cursor:pointer;
+    background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:11px;
+    padding:10px 4px;min-height:46px;
+  }
+  .time-btn:hover:not(:disabled){border-color:var(--orange)}
+  .time-btn[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#1c0e00}
+  .time-btn:disabled{opacity:.38;cursor:not-allowed;text-decoration:line-through}
+  .booking-summary{
+    margin-top:16px;font-size:15.5px;font-weight:600;color:var(--muted);
+    background:var(--surface2);border:1px dashed var(--line);border-radius:12px;padding:12px 16px;
+  }
+  .booking-summary strong{color:var(--ink)}
+  .booking-form{display:grid;gap:16px}
+  .booking-field{display:grid;gap:7px}
+  .booking-field label{font-weight:700;font-size:15.5px}
+  .booking-field input,.booking-field textarea{
+    font:inherit;font-size:16px;line-height:1.4;color:var(--ink);background:var(--bg);
+    border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;width:100%;
+  }
+  .booking-field textarea{resize:vertical;min-height:104px}
+  .booking-field input:focus,.booking-field textarea:focus{
+    outline:3px solid var(--sky);outline-offset:1px;border-color:var(--sky);
+  }
+  .booking-field input:disabled,.booking-field textarea:disabled{opacity:.55}
+  .booking-pending{margin:0;font-size:14.5px;color:var(--muted)}
+  .booking-submit{
+    font:inherit;font-weight:700;font-size:16.5px;cursor:pointer;
+    background:var(--orange);color:#1c0e00;border:0;border-radius:13px;
+    padding:14px 22px;min-height:52px;
+  }
+  .booking-submit:hover:not(:disabled){background:var(--orange2)}
+  .booking-submit:disabled{opacity:.45;cursor:not-allowed}
+  .booking-message{
+    border-radius:13px;padding:14px 16px;font-size:15.5px;font-weight:600;line-height:1.5;
+  }
+  .booking-message[hidden]{display:none}
+  .booking-message.success{background:#e6f7ef;border:1px solid #9adbbd;color:#075e3c}
+  .booking-message.error{background:#fef3f2;border:1px solid #f3b8b1;color:#7a1d14}
+  @media (prefers-color-scheme: dark){
+    .booking-message.success{background:#0a2e20;border-color:#1d6b4a;color:#a9ecd0}
+    .booking-message.error{background:#3a1712;border-color:#7a3428;color:#ffd9d2}
+  }
+
   footer{
     margin-top:52px;background:var(--navy);color:#b9cfe8;
     border-top:3px solid var(--orange);
@@ -448,6 +577,7 @@
     <nav class="topnav" aria-label="Secciones" data-i18n-aria="navAria">
       <a href="#dia-2" data-i18n="navDay2">Día 2</a>
       <a href="#dia-1" data-i18n="navDay1">Día 1</a>
+      <a href="#llamada" data-i18n="navCall">Llamada</a>
       <a href="#redes" data-i18n="navNetworks">Redes</a>
     </nav>
     <div class="lang-switch" role="group" aria-label="Idioma / Language" data-i18n-aria="langAria">
@@ -650,6 +780,72 @@
   </article>
 </main>
 
+<!-- ============ SOLICITAR UNA LLAMADA ============ -->
+<section class="booking wrap" id="llamada">
+  <h2 data-i18n="bookingTitle">Solicitar una <span class="o">llamada</span></h2>
+  <p class="sub" data-i18n="bookingSub">Elige un día y una hora preferida en los próximos 14 días y cuéntame qué quieres tratar. Te confirmo personalmente si ese hueco encaja.</p>
+
+  <div class="booking-card">
+    <div class="booking-notice">
+      <span class="tag" data-i18n="bookingNoticeTag">Horas preferidas</span>
+      <p data-i18n="bookingNotice">Todavía no hay un horario fijo publicado: las horas que ves son <strong>horas preferidas sujetas a confirmación</strong>, no disponibilidad garantizada. Las horas que ya están ocupadas o ya han pasado aparecen bloqueadas.</p>
+    </div>
+
+    <div class="booking-banner" id="bookingBanner" role="status">
+      <p id="bookingBannerText">Comprobando disponibilidad…</p>
+      <button class="booking-retry" id="bookingRetry" type="button" hidden data-i18n="bookingRetry">Reintentar</button>
+    </div>
+
+    <div class="booking-grid">
+      <div>
+        <div class="booking-step">
+          <h3 data-i18n="bookingStepDay"><span class="n">1</span> Elige el día</h3>
+          <div class="day-grid" id="bookingDays" role="group" aria-label="Día de la llamada" data-i18n-aria="bookingDayAria"></div>
+        </div>
+
+        <div class="booking-step">
+          <h3 data-i18n="bookingStepDuration"><span class="n">2</span> Duración</h3>
+          <div class="duration-row" id="bookingDurations" role="group" aria-label="Duración de la llamada" data-i18n-aria="bookingDurationAria">
+            <button class="duration-btn" type="button" data-duration="15" aria-pressed="false" disabled>15 min</button>
+            <button class="duration-btn" type="button" data-duration="30" aria-pressed="true" disabled>30 min</button>
+            <button class="duration-btn" type="button" data-duration="45" aria-pressed="false" disabled>45 min</button>
+            <button class="duration-btn" type="button" data-duration="60" aria-pressed="false" disabled>60 min</button>
+          </div>
+        </div>
+
+        <div class="booking-step">
+          <h3 data-i18n="bookingStepTime"><span class="n">3</span> Hora preferida <span class="tz">Europe/Madrid</span></h3>
+          <div class="time-grid" id="bookingTimes" role="group" aria-label="Hora preferida, hora de Europe/Madrid" data-i18n-aria="bookingTimeAria"></div>
+          <p class="booking-summary" id="bookingSummary" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <form class="booking-form" id="bookingForm">
+        <div class="booking-field">
+          <label for="bookingName" data-i18n="bookingNameLabel">Tu nombre</label>
+          <input id="bookingName" name="name" type="text" autocomplete="name" maxlength="120"
+                 required minlength="2" disabled
+                 placeholder="¿Cómo te llamas?" data-i18n-placeholder="bookingNamePlaceholder" />
+        </div>
+        <div class="booking-field">
+          <label for="bookingContact" data-i18n="bookingContactLabel">Contacto (email o Telegram)</label>
+          <input id="bookingContact" name="contact" type="text" autocomplete="email" maxlength="160"
+                 required minlength="3" disabled
+                 placeholder="tu@email.com o @tu_usuario" data-i18n-placeholder="bookingContactPlaceholder" />
+        </div>
+        <div class="booking-field">
+          <label for="bookingReason" data-i18n="bookingReasonLabel">Motivo de la llamada</label>
+          <textarea id="bookingReason" name="reason" maxlength="1000" required minlength="5" disabled
+                    placeholder="Cuéntame brevemente qué quieres tratar…" data-i18n-placeholder="bookingReasonPlaceholder"></textarea>
+        </div>
+        <p class="booking-pending" data-i18n="bookingPendingNote">Al enviar, tu solicitud queda <strong>pendiente</strong>: no es una reserva confirmada hasta que The PLCero te lo confirme por el contacto que dejes.</p>
+        <button class="booking-submit" id="bookingSubmit" type="submit" disabled data-i18n="bookingSubmit">Solicitar llamada →</button>
+        <div class="booking-message" id="bookingMessage" role="status" aria-live="polite" hidden></div>
+      </form>
+    </div>
+  </div>
+</section>
+
 <section class="redes wrap" id="redes">
   <h2 data-i18n="networksTitle">Sigue el avance <span class="o">en las redes</span></h2>
   <p class="sub" data-i18n="networksSub">La presentación y los vídeos de bienvenida ya están publicados. Esto es solo el arranque.</p>
@@ -737,7 +933,7 @@
   // El texto en español vive en el HTML; aquí solo va la versión en inglés.
   var EN = {
     brandSub: 'Project diary',
-    navDay2: 'Day 2', navDay1: 'Day 1', navNetworks: 'Profiles',
+    navDay2: 'Day 2', navDay1: 'Day 1', navCall: 'Call', navNetworks: 'Profiles',
     runTag: 'RUN · PROJECT UNDERWAY',
     heroSub: 'PLC Programmer',
     heroLead: '12 years in industrial automation and a personal project that has just kicked off. This is its <strong>progress diary</strong>: what gets built each day I sit down with Muse, told as it happens, <strong>day by day</strong>.',
@@ -785,6 +981,22 @@
     d3: '<b>Alarm example tested:</b> alarm table, downtime chart and an automatic Telegram alert when the document changes.',
     manifiesto: "This isn't just about opening social media accounts. It's about laying the foundations of a <strong>brand and a project portfolio</strong> around industrial automation, combining real experience with artificial intelligence tools. <strong>And this is only the beginning… ⚡</strong>",
     tagAutomation: '#IndustrialAutomation', tagPlc: '#PLCProgramming', tagAI: '#ArtificialIntelligence',
+    bookingTitle: 'Request a <span class="o">call</span>',
+    bookingSub: "Pick a day and a preferred time over the next 14 days and tell me what you'd like to discuss. I'll personally confirm whether that slot works.",
+    bookingNoticeTag: 'Preferred times',
+    bookingNotice: 'There is no fixed schedule published yet: the times you see are <strong>preferred times subject to confirmation</strong>, not guaranteed availability. Times that are already busy or have passed are blocked.',
+    bookingRetry: 'Retry',
+    bookingStepDay: '<span class="n">1</span> Choose the day',
+    bookingStepDuration: '<span class="n">2</span> Duration',
+    bookingStepTime: '<span class="n">3</span> Preferred time <span class="tz">Europe/Madrid</span>',
+    bookingNameLabel: 'Your name',
+    bookingNamePlaceholder: "What's your name?",
+    bookingContactLabel: 'Contact (email or Telegram)',
+    bookingContactPlaceholder: 'you@email.com or @your_handle',
+    bookingReasonLabel: 'Reason for the call',
+    bookingReasonPlaceholder: "Briefly tell me what you'd like to discuss…",
+    bookingPendingNote: 'When you send it, your request stays <strong>pending</strong>: it is not a confirmed booking until The PLCero confirms it through the contact you leave.',
+    bookingSubmit: 'Request call →',
     networksTitle: 'Follow the progress <span class="o">on social media</span>',
     networksSub: 'The introduction and welcome videos are already published. This is just the start.',
     profileName: 'The PLCero · Programming',
@@ -804,6 +1016,9 @@
     rungAria: 'Ladder diagram: start contact energizing The PLCero coil',
     statsAria: 'Project summary', sessionAria: 'Session times',
     tags2Aria: 'Day 2 tags', tags1Aria: 'Day 1 tags',
+    bookingDayAria: 'Day of the call',
+    bookingDurationAria: 'Call duration',
+    bookingTimeAria: 'Preferred time, Europe/Madrid time',
     chatOpenAria: 'Open The PLCero assistant',
     chatPanelAria: 'The PLCero assistant',
     chatCloseAria: 'Close the assistant',
@@ -838,6 +1053,7 @@
   placeholderEls.forEach(function(el){ el.setAttribute('data-es-placeholder', el.getAttribute('placeholder') || ''); });
   var currentLang = 'es';
   var chatLangHook = null;
+  var bookingLangHook = null;
   var metaDesc = document.querySelector('meta[name="description"]');
   var titleEs = document.title;
   var descEs = metaDesc ? metaDesc.getAttribute('content') : '';
@@ -869,6 +1085,7 @@
       btn.setAttribute('aria-pressed', btn.getAttribute('data-lang') === lang ? 'true' : 'false');
     });
     if (chatLangHook) chatLangHook(lang);
+    if (bookingLangHook) bookingLangHook(lang);
   }
   langBtns.forEach(function(btn){
     btn.addEventListener('click', function(){ setLanguage(btn.getAttribute('data-lang')); });
@@ -1133,6 +1350,365 @@
 
   renderChatState();
   checkChatStatus();
+
+  // ---------- Calendario de disponibilidad / solicitar llamada ----------
+  var BOOKING_TZ = 'Europe/Madrid';
+  var BOOKING_STRINGS = {
+    es: {
+      checking: 'Comprobando disponibilidad…',
+      unavailable: 'Este asistente está temporalmente no disponible',
+      loadError: 'No se pudo cargar la disponibilidad. Revisa tu conexión e inténtalo de nuevo.',
+      chooseTime: 'Elige una hora preferida para completar tu solicitud.',
+      noTimes: 'No quedan horas preferidas libres este día. Prueba con otro día.',
+      summary: function(when, mins){ return 'Hora preferida: <strong>' + when + '</strong> · ' + mins + ' min · Europe/Madrid. Quedará pendiente de confirmación.'; },
+      needTime: 'Elige primero un día y una hora preferida.',
+      sending: 'Enviando solicitud…',
+      submit: 'Solicitar llamada →',
+      successFallback: 'Solicitud recibida. Queda pendiente de confirmación.',
+      pendingNote: 'Tu solicitud está pendiente: no es una reserva confirmada hasta que The PLCero te lo confirme.',
+      conflict: 'Esa hora ya no está disponible. Elige otra hora preferida.',
+      sendError: 'No se ha podido enviar tu solicitud. Inténtalo de nuevo en unos segundos.',
+      busyLabel: 'ocupada',
+      pastLabel: 'ya ha pasado'
+    },
+    en: {
+      checking: 'Checking availability…',
+      unavailable: 'This assistant is temporarily unavailable',
+      loadError: 'Availability could not be loaded. Check your connection and try again.',
+      chooseTime: 'Choose a preferred time to complete your request.',
+      noTimes: 'No free preferred times left on this day. Try another day.',
+      summary: function(when, mins){ return 'Preferred time: <strong>' + when + '</strong> · ' + mins + ' min · Europe/Madrid. It will stay pending confirmation.'; },
+      needTime: 'First choose a day and a preferred time.',
+      sending: 'Sending request…',
+      submit: 'Request call →',
+      successFallback: 'Request received. It is pending confirmation.',
+      pendingNote: 'Your request is pending: it is not a confirmed booking until The PLCero confirms it.',
+      conflict: 'That time is no longer available. Choose another preferred time.',
+      sendError: 'Your request could not be sent. Please try again in a few seconds.',
+      busyLabel: 'busy',
+      pastLabel: 'already passed'
+    }
+  };
+  var bookingDaysEl = document.getElementById('bookingDays');
+  var bookingTimesEl = document.getElementById('bookingTimes');
+  var bookingSummaryEl = document.getElementById('bookingSummary');
+  var bookingBanner = document.getElementById('bookingBanner');
+  var bookingBannerText = document.getElementById('bookingBannerText');
+  var bookingRetry = document.getElementById('bookingRetry');
+  var bookingForm = document.getElementById('bookingForm');
+  var bookingName = document.getElementById('bookingName');
+  var bookingContact = document.getElementById('bookingContact');
+  var bookingReason = document.getElementById('bookingReason');
+  var bookingSubmit = document.getElementById('bookingSubmit');
+  var bookingMessage = document.getElementById('bookingMessage');
+  var durationBtns = document.querySelectorAll('#bookingDurations .duration-btn');
+
+  var bookingState = 'checking'; // checking | ready | unavailable | error
+  var bookingBusy = [];          // [{start: ms, end: ms}]
+  var bookingDuration = 30;
+  var bookingSelectedDay = null; // 'YYYY-MM-DD' en Europe/Madrid
+  var bookingSelectedTime = null; // 'HH:MM' en Europe/Madrid
+  var bookingSending = false;
+
+  function bookingLocale(){ return currentLang === 'en' ? 'en-GB' : 'es-ES'; }
+  function bookingText(){ return BOOKING_STRINGS[currentLang] || BOOKING_STRINGS.es; }
+  function pad2(n){ return (n < 10 ? '0' : '') + n; }
+
+  // Partes de una fecha en Europe/Madrid
+  function madridParts(date){
+    var parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: BOOKING_TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    }).formatToParts(date);
+    var out = {};
+    parts.forEach(function(p){ if (p.type !== 'literal') out[p.type] = parseInt(p.value, 10); });
+    return out;
+  }
+  // Hora de pared Europe/Madrid -> instante UTC (con ajuste de horario de verano)
+  function madridToUtc(year, month, day, hour, minute){
+    var guess = Date.UTC(year, month - 1, day, hour, minute, 0);
+    for (var i = 0; i < 2; i++) {
+      var p = madridParts(new Date(guess));
+      var asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+      var offset = asUtc - guess;
+      var corrected = Date.UTC(year, month - 1, day, hour, minute, 0) - offset;
+      if (corrected === guess) break;
+      guess = corrected;
+    }
+    return new Date(guess);
+  }
+  function parseDayKey(key){
+    var bits = key.split('-');
+    return { year: +bits[0], month: +bits[1], day: +bits[2] };
+  }
+  // Próximos 14 días naturales en Europe/Madrid, desde hoy
+  function bookingDayKeys(){
+    var today = madridParts(new Date());
+    var keys = [];
+    for (var i = 0; i < 14; i++) {
+      var d = new Date(Date.UTC(today.year, today.month - 1, today.day + i));
+      keys.push(d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()));
+    }
+    return keys;
+  }
+  // Horas preferidas 09:00–19:30 cada 30 minutos
+  function bookingSlotTimes(){
+    var times = [];
+    for (var mins = 9 * 60; mins <= 19 * 60 + 30; mins += 30) {
+      times.push(pad2(Math.floor(mins / 60)) + ':' + pad2(mins % 60));
+    }
+    return times;
+  }
+  function slotStartUtc(dayKey, time){
+    var d = parseDayKey(dayKey);
+    var bits = time.split(':');
+    return madridToUtc(d.year, d.month, d.day, +bits[0], +bits[1]);
+  }
+  // 'free' | 'past' | 'busy' para la duración elegida
+  function slotStatus(dayKey, time){
+    var start = slotStartUtc(dayKey, time).getTime();
+    var end = start + bookingDuration * 60000;
+    if (start <= Date.now()) return 'past';
+    for (var i = 0; i < bookingBusy.length; i++) {
+      if (start < bookingBusy[i].end && end > bookingBusy[i].start) return 'busy';
+    }
+    return 'free';
+  }
+  function dayHasFreeSlot(dayKey){
+    return bookingSlotTimes().some(function(time){ return slotStatus(dayKey, time) === 'free'; });
+  }
+  function formatDayLong(dayKey){
+    var d = parseDayKey(dayKey);
+    return new Intl.DateTimeFormat(bookingLocale(), {
+      timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long'
+    }).format(new Date(Date.UTC(d.year, d.month - 1, d.day, 12)));
+  }
+
+  function renderBooking(){
+    var t = bookingText();
+    var ready = bookingState === 'ready';
+    var enabled = ready && !bookingSending;
+
+    // Banner de estado
+    if (bookingState === 'ready') {
+      bookingBanner.hidden = true;
+    } else {
+      bookingBanner.hidden = false;
+      bookingBannerText.textContent =
+        bookingState === 'unavailable' ? t.unavailable + '.' :
+        bookingState === 'error' ? t.loadError : t.checking;
+      bookingRetry.hidden = bookingState !== 'error';
+    }
+
+    // Días
+    var keys = bookingDayKeys();
+    if (!bookingSelectedDay || keys.indexOf(bookingSelectedDay) === -1) {
+      bookingSelectedDay = keys[0];
+      if (ready) {
+        for (var i = 0; i < keys.length; i++) {
+          if (dayHasFreeSlot(keys[i])) { bookingSelectedDay = keys[i]; break; }
+        }
+      }
+    }
+    bookingDaysEl.innerHTML = '';
+    keys.forEach(function(key){
+      var d = parseDayKey(key);
+      var ref = new Date(Date.UTC(d.year, d.month - 1, d.day, 12));
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'day-btn';
+      btn.disabled = !enabled;
+      btn.setAttribute('aria-pressed', key === bookingSelectedDay ? 'true' : 'false');
+      btn.setAttribute('aria-label', formatDayLong(key));
+      var wd = document.createElement('span');
+      wd.className = 'wd';
+      wd.textContent = new Intl.DateTimeFormat(bookingLocale(), { timeZone: 'UTC', weekday: 'short' }).format(ref).replace('.', '');
+      var dn = document.createElement('span');
+      dn.className = 'dn';
+      dn.textContent = String(d.day);
+      var mo = document.createElement('span');
+      mo.className = 'mo';
+      mo.textContent = new Intl.DateTimeFormat(bookingLocale(), { timeZone: 'UTC', month: 'short' }).format(ref).replace('.', '');
+      btn.appendChild(wd); btn.appendChild(dn); btn.appendChild(mo);
+      btn.addEventListener('click', function(){
+        bookingSelectedDay = key;
+        if (bookingSelectedTime && slotStatus(key, bookingSelectedTime) !== 'free') bookingSelectedTime = null;
+        renderBooking();
+      });
+      bookingDaysEl.appendChild(btn);
+    });
+
+    // Duración
+    durationBtns.forEach(function(btn){
+      btn.disabled = !enabled;
+      btn.setAttribute('aria-pressed', +btn.getAttribute('data-duration') === bookingDuration ? 'true' : 'false');
+    });
+
+    // Horas preferidas del día elegido
+    if (bookingSelectedTime && slotStatus(bookingSelectedDay, bookingSelectedTime) !== 'free') {
+      bookingSelectedTime = null;
+    }
+    bookingTimesEl.innerHTML = '';
+    var anyFree = false;
+    bookingSlotTimes().forEach(function(time){
+      var status = slotStatus(bookingSelectedDay, time);
+      if (status === 'free') anyFree = true;
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'time-btn';
+      btn.textContent = time;
+      btn.disabled = !enabled || status !== 'free';
+      btn.setAttribute('aria-pressed', time === bookingSelectedTime ? 'true' : 'false');
+      btn.setAttribute('aria-label',
+        formatDayLong(bookingSelectedDay) + ', ' + time +
+        (status === 'busy' ? ' (' + t.busyLabel + ')' : status === 'past' ? ' (' + t.pastLabel + ')' : ''));
+      btn.addEventListener('click', function(){
+        bookingSelectedTime = time;
+        renderBooking();
+      });
+      bookingTimesEl.appendChild(btn);
+    });
+
+    // Resumen de la elección
+    if (bookingSelectedTime) {
+      bookingSummaryEl.innerHTML = t.summary(
+        formatDayLong(bookingSelectedDay) + ' · ' + bookingSelectedTime, bookingDuration);
+    } else {
+      bookingSummaryEl.textContent = (ready && !anyFree) ? t.noTimes : t.chooseTime;
+    }
+
+    // Formulario
+    bookingName.disabled = !enabled;
+    bookingContact.disabled = !enabled;
+    bookingReason.disabled = !enabled;
+    bookingSubmit.disabled = !enabled;
+    bookingSubmit.textContent = bookingSending ? t.sending : t.submit;
+  }
+
+  function showBookingMessage(kind, text){
+    bookingMessage.className = 'booking-message ' + kind;
+    bookingMessage.textContent = text;
+    bookingMessage.hidden = false;
+  }
+
+  function loadAvailability(){
+    bookingState = 'checking';
+    renderBooking();
+    var keys = bookingDayKeys();
+    var first = parseDayKey(keys[0]);
+    var from = madridToUtc(first.year, first.month, first.day, 0, 0);
+    var to = new Date(from.getTime() + 14 * 24 * 60 * 60000);
+    var url = CHAT_API + '/api/availability?from=' + encodeURIComponent(from.toISOString()) +
+              '&to=' + encodeURIComponent(to.toISOString());
+    return fetchWithTimeout(url, { method: 'GET' }, 12000)
+      .then(function(res){ return res.json().catch(function(){ return null; }).then(function(data){ return { res: res, data: data }; }); })
+      .then(function(out){
+        var data = out.data || {};
+        if (data.service_available === false || (data.status && data.status !== 'active')) {
+          bookingState = 'unavailable';
+          bookingBusy = [];
+        } else if (out.res.ok && data.ok !== false && Array.isArray(data.busy)) {
+          bookingBusy = data.busy.map(function(interval){
+            return { start: Date.parse(interval.start), end: Date.parse(interval.end) };
+          }).filter(function(interval){
+            return isFinite(interval.start) && isFinite(interval.end) && interval.end > interval.start;
+          });
+          bookingState = 'ready';
+        } else {
+          bookingState = 'error';
+        }
+        renderBooking();
+      })
+      .catch(function(){
+        bookingState = 'error';
+        renderBooking();
+      });
+  }
+
+  durationBtns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      bookingDuration = +btn.getAttribute('data-duration');
+      renderBooking();
+    });
+  });
+  bookingRetry.addEventListener('click', loadAvailability);
+  bookingLangHook = function(){ renderBooking(); };
+
+  bookingForm.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var t = bookingText();
+    if (bookingState !== 'ready' || bookingSending) return;
+    if (!bookingSelectedDay || !bookingSelectedTime ||
+        slotStatus(bookingSelectedDay, bookingSelectedTime) !== 'free') {
+      showBookingMessage('error', t.needTime);
+      bookingTimesEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    var start = slotStartUtc(bookingSelectedDay, bookingSelectedTime);
+    var whenText = formatDayLong(bookingSelectedDay) + ' · ' + bookingSelectedTime;
+    bookingSending = true;
+    bookingMessage.hidden = true;
+    renderBooking();
+
+    fetchWithTimeout(CHAT_API + '/api/booking-request', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        name: bookingName.value.trim(),
+        contact: bookingContact.value.trim(),
+        reason: bookingReason.value.trim(),
+        start: start.toISOString(),
+        duration_minutes: bookingDuration,
+        language: currentLang,
+        visitor_id: visitorId
+      })
+    }, 30000)
+      .then(function(res){ return res.json().catch(function(){ return null; }).then(function(data){ return { res: res, data: data }; }); })
+      .then(function(out){
+        bookingSending = false;
+        var data = out.data || {};
+        if (data.service_available === false || (data.status && data.status !== 'active' && data.status !== 'pending')) {
+          bookingState = 'unavailable';
+          renderBooking();
+          showBookingMessage('error', t.unavailable + '.');
+          return;
+        }
+        if ((out.res.status === 201 || out.res.ok) && data.ok !== false) {
+          var serverMessage = (typeof data.message === 'string' && data.message.trim())
+            ? data.message.trim() : t.successFallback;
+          bookingName.value = '';
+          bookingContact.value = '';
+          bookingReason.value = '';
+          bookingSelectedTime = null;
+          renderBooking();
+          showBookingMessage('success', serverMessage + ' ' + whenText + ' (Europe/Madrid). ' + t.pendingNote);
+          loadAvailability().then(function(){
+            // La recarga no debe borrar la confirmación de envío
+            if (bookingState === 'ready') {
+              showBookingMessage('success', serverMessage + ' ' + whenText + ' (Europe/Madrid). ' + t.pendingNote);
+            }
+          });
+          return;
+        }
+        if (out.res.status === 409) {
+          showBookingMessage('error',
+            (typeof data.message === 'string' && data.message.trim()) ? data.message.trim() : t.conflict);
+          loadAvailability();
+          return;
+        }
+        renderBooking();
+        showBookingMessage('error',
+          (typeof data.message === 'string' && data.message.trim()) ? data.message.trim() : t.sendError);
+      })
+      .catch(function(){
+        bookingSending = false;
+        renderBooking();
+        showBookingMessage('error', t.sendError);
+      });
+  });
+
+  renderBooking();
+  loadAvailability();
 })();
 </script>
 </body>
